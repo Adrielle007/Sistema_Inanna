@@ -168,9 +168,34 @@ CONSTRAINT chk_status_pagamento CHECK (status IN ('Pendente', 'Pago', 'Reembolsa
 pontos_gerados INT UNSIGNED NOT NULL DEFAULT 0,
 
 -- agora eu vou colocar o relacionamento com o a gendamento, porque cada pagamento pertence a um agendamento
-id_agendamento INT UNSIGNED NOT NULL
+id_agendamento INT UNSIGNED NOT NULL,
 
 CONSTRAINT FK_pagamento_agendamento
 FOREIGN KEY (id_agendamento) REFERENCES agendamento (id_agendamento)
 ON DELETE CASCADE
 );
+
+-- Alteração da estrutura do Banco (ALTER TABLE)
+
+-- Alteração 1: Tabela agendamento
+--Regra do négocio: A gestão precisou acompanhar o ciclo de vida do atendimento(se foi apenas agendado, concluído ou cancelado) e também corrigir o nome/tamanho
+-- Da coluna de observação para comportar anotações mais detalhadas de triagem
+
+ALTER TABLE agendamento
+ADD COLUMN status_agendamento VARCHAR(20) NOT NULL DEFAULT 'Agendado'
+CHECK (staus_agendamento IN ('Agendado', 'Concluído', 'Cancelado', 'Não Compareceu'));
+
+Alter TABLE agendamento
+MODIFY COLUMN horario TIME NOT NULL;
+
+-- Alteração 2: Tabela Cliente 
+--Regra de Negócio: Para campanhas de reativação e auditoria cadastgral, a clínica passou a registrar se o cliente está ativo e a data da última atualização.
+
+ALTER TABLE cliente 
+ADD COLUMN ativo BOOLEAN NOT NULL DEFAULT TRUE,
+ADD COLUMN data_ultima_atualizacao DATETIIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP;
+
+-- Regra de négocio: Alguns clientes informam nomes compostos longos ou nome social,exigindo ampliar o limite da coluna nome de VARCHAR (125) para Varchar(180).
+
+ALTER TABLE cliente 
+MODIFY COLUMN nome VARCHAR(180) NOT NULL;
