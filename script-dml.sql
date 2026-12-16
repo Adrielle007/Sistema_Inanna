@@ -152,3 +152,63 @@ INNER JOIN agendamento a ON pag.id_agendamento = a.id_agendamento
 INNER JOIN estabelecimento est ON a.id_estabelecimento = est.id_estabelecimento
 WHERE pag.status = 'Pago'
 GROUP BY est.id_estabelecimento, est.nome_fantasia;
+
+
+--Cenário 6 - Auditoria de fidelidade da Juliana após pagamentos coonfirmados 
+UPDATE cliente
+SET pontos_fidelidade = 103
+WHERE id_cliente = 1;
+
+--2. Atualiza telefone de contato da Mariana 
+UPDATE cliente 
+SET telefone = '84999990001'
+WHERE id_cliente = 2;
+
+--3. Atualiza status cadastral de Lucas para inativo antes de análise de expurgo
+UPDATE cliente 
+SET ativo = FALSE 
+WHERE id_cliente = 3;
+
+--4. Marca agendamento 1001 como Concluído 
+UPDATE agendamento
+SET status_agendamento = 'Concluído'
+WHWERE id_agendamento = 1001;
+
+--5. Marca agendamento 1002 como Concluído
+UPDATE agendamento
+SET status_agendamento = 'Conclído'
+WHERE id_agendamento = 1002;
+
+--6. Marca agendamento 1004 como Concluído 
+UPDATE agendamneto
+SET status_agendamento = 'Concluído'
+WHERE id_agendamento = 1004;
+
+--7. Atualiza pontos gerados do pagamento 9001 e baixa o pagamento 9003 (Pago)
+UPDATE pagamento
+SET pontos_gerados = 18
+WHERE id_pagamento = 9001;
+
+UPDATE pagamento 
+SET status = 'Pago', pontos_gerados = 120
+WHERE id_pagamento = 9003;
+
+--8. Reajusta o preço da limpeza de Pele Profunda
+UPDATE servico
+SET prefco = 210.00
+WHERE id_servico = 501;
+
+
+-- Cenário 7 - Expurgo de Registros Inválidos (3 DELETES)
+
+--1. Remove cliente sem movimentação nem e-mail cadastrado (Lucas Almeida)
+DELETE FROM cliente 
+WHERE id_cliente = 3;
+
+--2. Remove e-mail secundário obsoleto da cliente Juliana 
+DELETE FROM ClienteEmail
+WHERE id_cliente = 1 AND email = 'juliana.pessoal@gmail.com';
+
+--3. Remove categoria sem nenhum serviço vinculado
+DELETE FROM categoria 
+WHERE id_categoria = 5;
