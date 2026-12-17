@@ -7,7 +7,7 @@ DROP DATABASE IF EXISTS Inanna;
  CREATE DATABASE Inanna;
  USE inanna;
  
- CREATE TABLE Cliente (
+ CREATE TABLE cliente (
  -- vou colocar  id_cliente como chave primaria, porque é o que vai identificar meu cliente.
  
  id_cliente INT UNSIGNED NOT NULL PRIMARY KEY,
@@ -134,7 +134,7 @@ id_agendamento INT UNSIGNED NOT NULL PRIMARY KEY,
 data_agendamento DATE NOT NULL,
 horario TIME NOT NULL,
 -- Descobri que se usa TEXT caso o cliente queria escrever um texo longo
-observcao TEXT NULL,
+observacao TEXT NULL,
 -- Agora tenho que colocar as minhas chaves estrangeiras
 
 id_cliente INT UNSIGNED NOT NULL,
@@ -168,7 +168,7 @@ CONSTRAINT chk_status_pagamento CHECK (status IN ('Pendente', 'Pago', 'Reembolsa
 pontos_gerados INT UNSIGNED NOT NULL DEFAULT 0,
 
 -- agora eu vou colocar o relacionamento com o a gendamento, porque cada pagamento pertence a um agendamento
-id_agendamento INT UNSIGNED NOT NULL
+id_agendamento INT UNSIGNED NOT NULL,
 
 CONSTRAINT FK_pagamento_agendamento
 FOREIGN KEY (id_agendamento) REFERENCES agendamento (id_agendamento)
@@ -374,7 +374,7 @@ WHERE id_categoria = 5;
 -- Exibe todos os e-mails associados à cliente Juliana Mendes.
 
 SELECT 
-    c.nome AS 'Cliente',
+    c.nome AS 'cliente',
     e.email AS 'E-mail Cadastrado'
 FROM Cliente c
 INNER JOIN ClienteEmail e ON c.id_cliente = e.id_cliente
@@ -396,7 +396,7 @@ SELECT
     s.nome AS 'Procedimento Estético',
     s.preco AS 'Preço do Serviço'
 FROM agendamento a
-INNER JOIN Cliente c ON a.id_cliente = c.id_cliente
+INNER JOIN cliente c ON a.id_cliente = c.id_cliente
 INNER JOIN estabelecimento est ON a.id_estabelecimento = est.id_estabelecimento
 INNER JOIN profissional p ON a.id_profissional = p.id_profissional
 INNER JOIN servico s ON a.id_servico = s.id_servico
