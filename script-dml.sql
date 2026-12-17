@@ -1,6 +1,5 @@
 -- 5. INSERÇÃO DE DADOS (DML) - POVOAMENTO DO BANCO DE DADOS (CLÍNICA INANNA)
 
-
 -- Cenário 1 — Configuração Inicial das Unidades e Contatos (Dados Base):
 -- Antes de abrir as portas, a rede Inanna cadastrou suas 5 unidades físicas em Natal/RN e seus respectivos e-mails de atendimento.
 
@@ -65,7 +64,7 @@ INSERT INTO servico (id_servico, id_profissional, id_categoria, nome, descricao,
 -- Na primeira semana de funcionamento, cinco clientes realizaram o cadastro no sistema e informaram seus endereços de e-mail para receber confirmações.
 
 -- Inserindo Clientes (1FN: Endereço Atômico)
-INSERT INTO Cliente (id_cliente, nome, CPF, data_nascimento, telefone) VALUES
+INSERT INTO cliente (id_cliente, nome, CPF, data_nascimento, telefone) VALUES
 (1, 'Juliana Mendes Rocha', '11122233344', '1995-05-12', '84998887777'),
 (2, 'Mariana Costa Souza', '22233344455', '1988-10-22', '84997776666'),
 (3, 'Lucas Almeida Santos', '33344455566', '2000-02-15', '84996665555'),
@@ -86,7 +85,7 @@ INSERT INTO ClienteEmail (id_cliente, email, tipo, principal) VALUES
 -- Com o sistema em operação, os clientes agendaram seus procedimentos nas unidades de Natal e efetuaram os pagamentos via Pix e Cartão.
 
 -- Inserindo Agendamentos (Conectando Cliente, Unidade, Profissional e Serviço)
-INSERT INTO agendamento (id_agendamento, data_agendamento, horario, observcao, id_cliente, id_estabelecimento, id_profissional, id_servico) VALUES
+INSERT INTO agendamento (id_agendamento, data_agendamento, horario, observacao, id_cliente, id_estabelecimento, id_profissional, id_servico) VALUES
 (1001, '2026-11-10', '14:00:00', 'Cliente informou ter pele muito sensível.', 1, 10, 300, 501),
 (1002, '2026-11-10', '15:30:00', NULL, 1, 10, 100, 502), -- Juliana fará dois procedimentos no mesmo dia!
 (1003, '2026-11-11', '10:00:00', 'Retorno de procedimento anterior.', 2, 20, 200, 503),
@@ -102,113 +101,65 @@ INSERT INTO pagamento (id_pagamento, valor, data_pagamento, forma_pagamento, sta
 (9005, 450.00, '2026-11-12', 'Dinheiro', 'Pago', 1005);
 
 
--- CONSULTAS DEMONSTRATIVAS DAS FORMAS NORMAIS E RELACIONAMENTOS (DQL)
+-- Cenário 6 — Auditoria e Atualização Cadastral/Operacional (8 UPDATES)
 
 
-
--- DEMONSTRAÇÃO DA 1FN (Consulta de Atributos Multivalorados)
--- Exibe todos os e-mails associados à cliente Juliana Mendes.
-
-SELECT 
-    c.nome AS 'Cliente',
-    e.email AS 'E-mail Cadastrado'
-FROM Cliente c
-INNER JOIN ClienteEmail e ON c.id_cliente = e.id_cliente
-WHERE c.id_cliente = 1;
-
-
-
--- DEMONSTRAÇÃO DE RELACIONAMENTO MULTIPLO (Visão Geral da Agenda da Clínica)
--- Reconstrói o fluxo: junta quem é o cliente, onde ele vai, quem vai atender 
--- e qual o procedimento com preço fixo acordado, ordenado por data.
-
-SELECT 
-    a.id_agendamento AS 'Nº Agendamento',
-    DATE_FORMAT(a.data_agendamento, '%d/%m/%Y') AS 'Data',
-    TIME_FORMAT(a.horario, '%H:%i') AS 'Horário',
-    c.nome AS 'Cliente',
-    est.nome_fantasia AS 'Unidade',
-    p.nome AS 'Profissional (Especialista)',
-    s.nome AS 'Procedimento Estético',
-    s.preco AS 'Preço do Serviço'
-FROM agendamento a
-INNER JOIN Cliente c ON a.id_cliente = c.id_cliente
-INNER JOIN estabelecimento est ON a.id_estabelecimento = est.id_estabelecimento
-INNER JOIN profissional p ON a.id_profissional = p.id_profissional
-INNER JOIN servico s ON a.id_servico = s.id_servico
-ORDER BY a.data_agendamento, a.horario;
-
-
-
--- DEMONSTRAÇÃO FINANCEIRA (Análise de Faturamento com Agregação)
--- Exibe o total faturado (valores já pagos) agrupado por Unidade da Clínica.
-
-SELECT 
-    est.nome_fantasia AS 'Unidade Inanna',
-    COUNT(pag.id_pagamento) AS 'Qtd de Pagamentos Recebidos',
-    SUM(pag.valor) AS 'Total Faturado (R$)'
-FROM pagamento pag
-INNER JOIN agendamento a ON pag.id_agendamento = a.id_agendamento
-INNER JOIN estabelecimento est ON a.id_estabelecimento = est.id_estabelecimento
-WHERE pag.status = 'Pago'
-GROUP BY est.id_estabelecimento, est.nome_fantasia;
-
-
---Cenário 6 - Auditoria de fidelidade da Juliana após pagamentos coonfirmados 
+-- 1. Atualiza pontos de fidelidade da Juliana após pagamentos confirmados
 UPDATE cliente
 SET pontos_fidelidade = 103
 WHERE id_cliente = 1;
 
---2. Atualiza telefone de contato da Mariana 
-UPDATE cliente 
+-- 2. Atualiza telefone de contato da Mariana
+UPDATE cliente
 SET telefone = '84999990001'
 WHERE id_cliente = 2;
 
---3. Atualiza status cadastral de Lucas para inativo antes de análise de expurgo
-UPDATE cliente 
-SET ativo = FALSE 
+-- 3. Atualiza status cadastral de Lucas para inativo antes da análise de expurgo
+UPDATE cliente
+SET ativo = FALSE
 WHERE id_cliente = 3;
 
---4. Marca agendamento 1001 como Concluído 
+-- 4. Marca agendamento 1001 como Concluído
 UPDATE agendamento
 SET status_agendamento = 'Concluído'
-WHWERE id_agendamento = 1001;
+WHERE id_agendamento = 1001;
 
---5. Marca agendamento 1002 como Concluído
+-- 5. Marca agendamento 1002 como Concluído
 UPDATE agendamento
-SET status_agendamento = 'Conclído'
+SET status_agendamento = 'Concluído'
 WHERE id_agendamento = 1002;
 
---6. Marca agendamento 1004 como Concluído 
-UPDATE agendamneto
+-- 6. Marca agendamento 1004 como Concluído
+UPDATE agendamento
 SET status_agendamento = 'Concluído'
 WHERE id_agendamento = 1004;
 
---7. Atualiza pontos gerados do pagamento 9001 e baixa o pagamento 9003 (Pago)
+-- 7. Atualiza pontos gerados do pagamento 9001 e baixa o pagamento 9003 (Pago)
 UPDATE pagamento
 SET pontos_gerados = 18
 WHERE id_pagamento = 9001;
 
-UPDATE pagamento 
+UPDATE pagamento
 SET status = 'Pago', pontos_gerados = 120
 WHERE id_pagamento = 9003;
 
---8. Reajusta o preço da limpeza de Pele Profunda
+-- 8. Reajusta preço da Limpeza de Pele Profunda
 UPDATE servico
-SET prefco = 210.00
+SET preco = 210.00
 WHERE id_servico = 501;
 
 
--- Cenário 7 - Expurgo de Registros Inválidos (3 DELETES)
+-- Cenário 7 — Expurgo de Registros Inválidos (3 DELETES)
 
---1. Remove cliente sem movimentação nem e-mail cadastrado (Lucas Almeida)
-DELETE FROM cliente 
+
+-- 1. Remove cliente sem movimentação nem e-mail cadastrado (Lucas Almeida)
+DELETE FROM cliente
 WHERE id_cliente = 3;
 
---2. Remove e-mail secundário obsoleto da cliente Juliana 
+-- 2. Remove e-mail secundário obsoleto da cliente Juliana
 DELETE FROM ClienteEmail
-WHERE id_cliente = 1 AND email = 'juliana.pessoal@gmail.com';
+WHERE id_cliente = 1 AND email = 'juliana.pessoal@email.com';
 
---3. Remove categoria sem nenhum serviço vinculado
-DELETE FROM categoria 
+-- 3. Remove categoria sem nenhum serviço vinculado
+DELETE FROM categoria
 WHERE id_categoria = 5;
