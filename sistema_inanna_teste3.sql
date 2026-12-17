@@ -175,7 +175,30 @@ FOREIGN KEY (id_agendamento) REFERENCES agendamento (id_agendamento)
 ON DELETE CASCADE
 );
 
+--Etapa 1: Evolução da estrutura do banco (ALTER TABLE)
 
+-- Alteração 1: Tabela agendamento
+-- Regra de negócio: A gestão precisou acompanhar o ciclo de vida do atendimento
+-- (se foi apenas agendado, concluído ou cancelado) e também corrigir o nome/tamanho
+-- da coluna de observação para comportar anotações mais detalhadas de triagem.
+ALTER TABLE agendamento
+    ADD COLUMN status_agendamento VARCHAR(20) NOT NULL DEFAULT 'Agendado'
+    CHECK (status_agendamento IN ('Agendado', 'Concluído', 'Cancelado', 'Não Compareceu'));
+
+ALTER TABLE agendamento
+    MODIFY COLUMN horario TIME NOT NULL;
+
+-- Alteração 2: Tabela cliente
+-- Regra de negócio: Para campanhas de reativação e auditoria cadastral,
+-- a clínica passou a registrar se o cliente está ativo e a data da última atualização.
+ALTER TABLE cliente
+    ADD COLUMN ativo BOOLEAN NOT NULL DEFAULT TRUE,
+    ADD COLUMN data_ultima_atualizacao DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP;
+
+-- Regra de negócio: Alguns clientes informam nomes compostos longos ou nome social,
+-- exigindo ampliar o limite da coluna nome de VARCHAR(125) para VARCHAR(180).
+ALTER TABLE cliente
+    MODIFY COLUMN nome VARCHAR(180) NOT NULL;
 
 
 -- 5. INSERÇÃO DE DADOS (DML) - POVOAMENTO DO BANCO DE DADOS (CLÍNICA INANNA)
@@ -281,6 +304,67 @@ INSERT INTO pagamento (id_pagamento, valor, data_pagamento, forma_pagamento, sta
 (9004, 220.00, '2026-11-12', 'Cartão de Débito', 'Pago', 1004),
 (9005, 450.00, '2026-11-12', 'Dinheiro', 'Pago', 1005);
 
+-- 1. Atualiza pontos de fidelidade da Juliana após pagamentos confirmados
+UPDATE cliente
+SET pontos_fidelidade = 103
+WHERE id_cliente = 1;
+
+-- 2. Atualiza telefone de contato da Mariana
+UPDATE cliente
+SET telefone = '84999990001'
+WHERE id_cliente = 2;
+
+-- 3. Atualiza status cadastral de Lucas para inativo antes da análise de expurgo
+UPDATE cliente
+SET ativo = FALSE
+WHERE id_cliente = 3;
+
+-- 4. Marca agendamento 1001 como Concluído
+UPDATE agendamento
+SET status_agendamento = 'Concluído'
+WHERE id_agendamento = 1001;
+
+-- 5. Marca agendamento 1002 como Concluído
+UPDATE agendamento
+SET status_agendamento = 'Concluído'
+WHERE id_agendamento = 1002;
+
+-- 6. Marca agendamento 1004 como Concluído
+UPDATE agendamento
+SET status_agendamento = 'Concluído'
+WHERE id_agendamento = 1004;
+
+-- 7. Atualiza pontos gerados do pagamento 9001 e baixa o pagamento 9003 (Pago)
+UPDATE pagamento
+SET pontos_gerados = 18
+WHERE id_pagamento = 9001;
+
+UPDATE pagamento
+SET status = 'Pago', pontos_gerados = 120
+WHERE id_pagamento = 9003;
+
+-- 8. Reajusta preço da Limpeza de Pele Profunda
+UPDATE servico
+SET preco = 210.00
+WHERE id_servico = 501;
+
+
+-- =====================================================================
+-- Cenário 7 — Expurgo de Registros Inválidos (3 DELETES)
+-- =====================================================================
+
+-- 1. Remove cliente sem movimentação nem e-mail cadastrado (Lucas Almeida)
+DELETE FROM cliente
+WHERE id_cliente = 3;
+
+-- 2. Remove e-mail secundário obsoleto da cliente Juliana
+DELETE FROM ClienteEmail
+WHERE id_cliente = 1 AND email = 'juliana.pessoal@email.com';
+
+-- 3. Remove categoria sem nenhum serviço vinculado
+DELETE FROM categoria
+WHERE id_categoria = 5;
+
 
 -- CONSULTAS DEMONSTRATIVAS DAS FORMAS NORMAIS E RELACIONAMENTOS (DQL)
 
@@ -332,3 +416,134 @@ INNER JOIN agendamento a ON pag.id_agendamento = a.id_agendamento
 INNER JOIN estabelecimento est ON a.id_estabelecimento = est.id_estabelecimento
 WHERE pag.status = 'Pago'
 GROUP BY est.id_estabelecimento, est.nome_fantasia;
+
+-- 1 e 2. Clientes que precisam de ajuste de telefone/ativação/pontos
+SELECT id_cliente, nome, telefone, pontos_fidelidade, ativo
+FROM cliente
+WHERE id_cliente IN (1, 2, 3);
+-- Resultado encontrado:
+-- (1, 'Juliana Mendes Rocha', '84998887777', 0, 1)
+-- (2, 'Mariana Costa Souza', '84997776666', 0, 1)
+-- (3, 'Lucas Almeida Santos', '84996665555', 0, 1)
+
+-- 3, 4 e 5. Agendamentos já realizados ou que precisam atualizar o status_agendamento
+SELECT id_agendamento, data_agendamento, id_cliente, status_agendamento
+FROM agendamento
+WHERE id_agendamento IN (1001, 1002, 1004);
+-- Resultado encontrado:
+-- (1001, '2026-11-10', 1, 'Agendado')
+-- (1002, '2026-11-10', 1, 'Agendado')
+-- (1004, '2026-11-12', 4, 'Agendado')
+
+-- 6 e 7. Pagamentos pendentes ou sem pontos gerados vinculados ao programa fidelidade
+SELECT id_pagamento, valor, status, pontos_gerados, id_agendamento
+FROM pagamento
+WHERE id_pagamento IN (9001, 9003);
+-- Resultado encontrado:
+-- (9001, 180.00, 'Pago', 0, 1001)
+-- (9003, 1200.00, 'Pendente', 0, 1003)
+
+-- 8. Serviço que teve reajuste de preço após os primeiros meses de operação
+SELECT id_servico, nome, preco
+FROM servico
+WHERE id_servico = 501;
+-- Resultado encontrado:
+-- (501, 'Limpeza de Pele Profunda', 180.00)
+
+
+-- =====================================================================
+-- INVESTIGAÇÃO PARA EXPURGO (DELETES)
+-- =====================================================================
+
+-- Registro 1: Verificar se o cliente Lucas Almeida (id_cliente = 3) possui e-mail ou agendamento
+SELECT id_cliente, nome FROM cliente WHERE id_cliente = 3;
+SELECT * FROM ClienteEmail WHERE id_cliente = 3;
+SELECT * FROM agendamento WHERE id_cliente = 3;
+-- Resultado encontrado:
+-- cliente: (3, 'Lucas Almeida Santos')
+-- ClienteEmail: 0 linhas retornadas (sem dependência)
+-- agendamento: 0 linhas retornadas (sem dependência)
+
+-- Registro 2: Verificar se o e-mail secundário antigo da Juliana pode ser removido (tabela filha)
+SELECT id_cliente, email, tipo, principal
+FROM ClienteEmail
+WHERE id_cliente = 1 AND principal = FALSE;
+-- Resultado encontrado:
+-- (1, 'juliana.pessoal@email.com', 'Secundário', 0)
+-- Dependência: nenhuma (tabela filha direta).
+
+-- Registro 3: Verificar categoria sem serviços vinculados ('Laser e Depilação', id_categoria = 5)
+SELECT c.id_categoria, c.nome, s.id_servico
+FROM categoria c
+LEFT JOIN servico s ON c.id_categoria = s.id_categoria
+WHERE c.id_categoria = 5;
+-- Resultado encontrado:
+-- (5, 'Laser e Depilação', NULL)
+-- Dependência: 0 serviços vinculados, exclusão direta segura.
+
+-- 3.1. Relatório de Cruzamento Completo (INNER JOIN + ORDER BY)
+-- Pergunta de negócio: Quais agendamentos foram realizados, para qual cliente,
+-- em qual unidade, com qual profissional, procedimento e valor cobrado?
+SELECT 
+    a.id_agendamento AS 'ID',
+    DATE_FORMAT(a.data_agendamento, '%d/%m/%Y') AS 'Data',
+    c.nome AS 'Cliente',
+    est.nome_fantasia AS 'Unidade',
+    p.nome AS 'Profissional',
+    s.nome AS 'Serviço',
+    pag.valor AS 'Valor (R$)',
+    a.status_agendamento AS 'Status'
+FROM agendamento a
+INNER JOIN cliente c ON a.id_cliente = c.id_cliente
+INNER JOIN estabelecimento est ON a.id_estabelecimento = est.id_estabelecimento
+INNER JOIN profissional p ON a.id_profissional = p.id_profissional
+INNER JOIN servico s ON a.id_servico = s.id_servico
+INNER JOIN pagamento pag ON a.id_agendamento = pag.id_agendamento
+ORDER BY a.data_agendamento DESC, pag.valor DESC;
+-- Resultado tabular:
+-- | ID   | Data       | Cliente              | Unidade                   | Profissional          | Serviço                        | Valor (R$) | Status    |
+-- | 1005 | 12/11/2026 | Pedro Henrique Alves | Inanna - Unidade Lagoa Nova | Dr. Rafael Costa    | Intradermoterapia Capilar      | 450.00     | Agendado  |
+-- | 1004 | 12/11/2026 | Camila Ferreira Dias | Inanna - Unidade Petrópolis | Fernanda Lima       | Drenagem Linfática Método Renata | 220.00   | Concluído |
+-- | 1003 | 11/11/2026 | Mariana Costa Souza  | Inanna - Unidade Tirol    | Dr. Thiago Medeiros   | Preenchimento Labial           | 1200.00    | Agendado  |
+-- | 1002 | 10/11/2026 | Juliana Mendes Rocha | Inanna - Unidade Ponta Negra | Dra. Beatriz Pinheiro | Aplicação de Toxina Botulínica | 850.00   | Concluído |
+-- | 1001 | 10/11/2026 | Juliana Mendes Rocha | Inanna - Unidade Ponta Negra | Carla Vieira        | Limpeza de Pele Profunda       | 180.00     | Concluído |
+
+
+-- 3.2. Relatório de Ociosidade ou Pendências (LEFT JOIN + WHERE ... IS NULL)
+-- Pergunta de negócio: Quais unidades cadastradas ou serviços/clientes não possuem
+-- nenhuma movimentação de agendamento ou pagamento registrada?
+SELECT 
+    est.id_estabelecimento AS 'ID Unidade',
+    est.nome_fantasia AS 'Unidade',
+    a.id_agendamento AS 'Agendamento',
+    pag.id_pagamento AS 'Pagamento'
+FROM estabelecimento est
+LEFT JOIN agendamento a ON est.id_estabelecimento = a.id_estabelecimento
+LEFT JOIN pagamento pag ON a.id_agendamento = pag.id_agendamento
+WHERE a.id_agendamento IS NULL
+ORDER BY est.nome_fantasia ASC;
+-- Resultado tabular:
+-- | ID Unidade | Unidade                      | Agendamento | Pagamento |
+-- | 50         | Inanna - Unidade Capim Macio | NULL        | NULL      |
+
+
+-- 3.3. Relatório de Indicadores e Agrupamento (INNER JOIN + GROUP BY + Agregação)
+-- Pergunta de negócio: Qual o volume de atendimentos, faturamento total e ticket médio
+-- já pago em cada unidade da rede Inanna, ordenado da maior receita para a menor?
+SELECT 
+    est.nome_fantasia AS 'Unidade Inanna',
+    COUNT(pag.id_pagamento) AS 'Qtd Pagamentos',
+    SUM(pag.valor) AS 'Faturamento Total (R$)',
+    ROUND(AVG(pag.valor), 2) AS 'Ticket Médio (R$)'
+FROM pagamento pag
+INNER JOIN agendamento a ON pag.id_agendamento = a.id_agendamento
+INNER JOIN estabelecimento est ON a.id_estabelecimento = est.id_estabelecimento
+WHERE pag.status = 'Pago'
+GROUP BY est.id_estabelecimento, est.nome_fantasia
+ORDER BY SUM(pag.valor) DESC;
+-- Resultado tabular:
+-- | Unidade Inanna               | Qtd Pagamentos | Faturamento Total (R$) | Ticket Médio (R$) |
+-- | Inanna - Unidade Tirol       | 1              | 1200.00                | 1200.00           |
+-- | Inanna - Unidade Ponta Negra | 2              | 1030.00                | 515.00            |
+-- | Inanna - Unidade Lagoa Nova  | 1              | 450.00                 | 450.00            |
+-- | Inanna - Unidade Petrópolis  | 1              | 220.00                 | 220.00            |
