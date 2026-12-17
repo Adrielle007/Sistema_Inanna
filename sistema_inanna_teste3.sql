@@ -56,7 +56,7 @@ cnpj VARCHAR(14) NOT NULL UNIQUE,
 razao_social VARCHAR(150) NOT NULL,
 nome_fantasia VARCHAR (100),
 telefone VARCHAR(20),
--- vou colocar agora um atributo composto que eu                                                                                                                                            consigo desmembrar ele que é o endereço.
+-- vou colocar agora um atributo composto que eu consigo desmembrar ele que é o endereço.
 logradouro VARCHAR(150) NOT NULL,
 numero VARCHAR(10) NOT NULL,
 bairro VARCHAR(60) NOT NULL,
@@ -482,7 +482,7 @@ WHERE id_cliente = 1 AND principal = FALSE;
 -- Registro 3: Verificar categoria sem serviços vinculados ('Laser e Depilação', id_categoria = 5)
 SELECT c.id_categoria, c.nome, s.id_servico
 FROM categoria c
-LEFT JOIN servico s ON c.id_categoria = s.id_categoria
+LEFT JOIN servico  ON c.id_categoria = s.id_categoria
 WHERE c.id_categoria = 5;
 -- Resultado encontrado:
 -- (5, 'Laser e Depilação', NULL)
@@ -556,3 +556,7 @@ ORDER BY SUM(pag.valor) DESC;
 -- | Inanna - Unidade Petrópolis  | 1              | 220.00                 | 220.00            |
 --  Aqui eu vou estar usando o INNER JOIN para cruzar pagamento, agendamento e estabelecimentos; filtro só os pagamentos confirmados com o WHERE; agrupo por unidade com o GROUP BY
 -- E aplico três funções de agregação: COUNT para a quantidade de atendimento, SUM para o faturamento total e AVG para o ticket médio, ordenando do maior faturamento para o menor.
+-- COUNT é quantos pagamentos aquela unidade recebeu.
+-- SUM soma os valores 
+-- AVG calcula a média, o ticket médio,quanto em média cada pagamento rendeu.
+-- SUM DESC coloca de forma decrescente da que mais faturou para a que menos faturou.
