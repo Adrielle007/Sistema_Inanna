@@ -200,6 +200,9 @@ ALTER TABLE cliente
 ALTER TABLE cliente
     MODIFY COLUMN nome VARCHAR(180) NOT NULL;
 
+-- Aqui eu estou verificando se o cliente realmente compareceu ao atendimento, se o cadastro ainda está ativo e quando foi atualizado pela ultima ve. Também aumentei o campo de nome para aceitar nomes 
+-- Compostoslongos ou nome social, tudo usando ALTER TABLE sem precisar apagar o banco nem perder os dados antigos.
+
 
 -- 5. INSERÇÃO DE DADOS (DML) - POVOAMENTO DO BANCO DE DADOS (CLÍNICA INANNA)
 
@@ -551,3 +554,5 @@ ORDER BY SUM(pag.valor) DESC;
 -- | Inanna - Unidade Ponta Negra | 2              | 1030.00                | 515.00            |
 -- | Inanna - Unidade Lagoa Nova  | 1              | 450.00                 | 450.00            |
 -- | Inanna - Unidade Petrópolis  | 1              | 220.00                 | 220.00            |
+--  Aqui eu vou estar usando o INNER JOIN para cruzar pagamento, agendamento e estabelecimentos; filtro só os pagamentos confirmados com o WHERE; agrupo por unidade com o GROUP BY
+-- E aplico três funções de agregação: COUNT para a quantidade de atendimento, SUM para o faturamento total e AVG para o ticket médio, ordenando do maior faturamento para o menor.
