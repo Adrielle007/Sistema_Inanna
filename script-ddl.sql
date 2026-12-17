@@ -149,9 +149,9 @@ CREATE TABLE pagamento (
         ON DELETE CASCADE
 );
 
--- =====================================================================
+
 -- ETAPA 1: EVOLUÇÃO DA ESTRUTURA DO BANCO (ALTER TABLE)
--- =====================================================================
+
 
 -- Alteração 1: Tabela agendamento
 -- Regra de negócio: A gestão precisou acompanhar o ciclo de vida do atendimento
