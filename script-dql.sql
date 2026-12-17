@@ -113,3 +113,70 @@ WHERE c.id_categoria = 5;
 --Dependência: 0 seriços vinculados, exclusão direta segura.
 
 
+--ETAPA 3: Relatórios Gerenciais e análises cruzadas
+
+--3.1. Relatório de cruzamento Completo (INNER JOIN + ORDER BY)
+--Pergunta de negócio: Quais agendamentos foram realizados, para qual cliente, em qual unidade, com qual profissional?
+--Procedimento e valor cobrado?
+SELECT 
+a.id_agendamento AS 'ID',
+DATE_FORMAT(a.data_agendamento, '%d/%m/%Y') AS 'Data',
+c.nome AS 'Cliente',
+est.nome_fantasia AS 'Unidade',
+p.nome AS 'Profissional',
+s.nome AS 'Serviço',
+pag.valor AS 'Valor (R$)'
+a.status_agendamento AS 'Status'
+FROM agendamento a 
+INNER JOIN cliente c ON a.id_cliente = c.id_cliente
+INNER JOIN estabelecimento est ON a.id_estabelecimento = est.id_estabelecimento
+INNER JOIN profissional p ON a.id_profissional = p.id_profissional
+INNER JOIN servico s ON a.id_servico = s.id_servico
+INNER JOIN pagamento pag ON a.id_agendamento = pag.id_agendamneto
+ORDER BY a.data_pagamento DESC, pag.valor DESC;
+--Resultado tabular:
+--| ID   | Data        | Cliente                 | Unidade                     | Profissional         | Serviço                          | Valor   | Status   |
+--|1005  | 12/11/2026  | Pedro Henrique Alves    | Inanna - Unidade Lagoa Nova | Dr.Rafael Costa      | Intradermoterapia Capilar        | 450.00  | Agendado |
+--|1004  | 12/11/2026  | Camila Ferreira Dias    | Inanna - Unidade Petrópolis | Fernanda Lima        | Drenagem Linfática Método Renata | 220.00  | Concluído|
+--|1003  | 11/11/2026  | Mariana Costa Souza     | Inanna - Unidade Tirol      | Dr. Thiago Medeiros  | Preenchimento Labial             | 1200.00 | Agendado |
+--|1002  | 10/11/2026  | Juliana Mendes Rocha    | Inanna - Unidade Ponta Negra| Dra. Beatriz Pinheiro| Aplicação de Toxina Botulínica   | 850.00  | Concluído |
+--|1001  | 10/11/2026  | Juliana Mendes Rocha    | Inanna - Unidade Ponta Negra| Carla Vieira         | Limpeza de Pele Profunda         | 180.00  | Concluído|
+
+
+--3.2. Relatório de Ociosidade ou Pendências (LEFT JOIN + WHERE ... IS NULL)
+-- Pergunta de negócio: Quais unidades cadastrados ou serviços/clientes não possuem nenhuma movimentação de agendamento ou pagamento registrado?
+SELECT 
+est.id_estabelecimento AS 'ID Unidade',
+est.nome_fantasia AS 'Unidade',
+a.id_agendamento AS 'agendamento',
+pag.id_pagamento AS 'Pagamento'
+FROM estabelecimento est 
+LEFT JOIN agendamento a ON est.id_estabelecimento = a.id_estabelecimento
+LEFT JOIN pagamento pag ON a.id_agendamento = pag.id_agendamento
+WHERE a.id_agendamento IS NULL
+ORDER BY est. nome_fantasia ASC;
+-- Resultado tabular:
+--| ID Unidade    | Unidade                       | Agendamento    | Pagamento      |
+--| 520           | Inanna - Unidade Capim Macio  | NULL           | NULL           |
+
+
+--3.3 Relatório de Indicadores e Agrupamento (INNER JOIN + GROUP BY + Agregação)
+--Pergunta de negócio: Qual o volume de atendimentos, faturamento total e ticket médio
+--já pago em cada unidade da rede Inanna, ordenado da maior receita para a menor?
+SELECT
+est.nome_fantasia AS 'Unidade Inanna',
+COUNT(pag.id_pagamento) AS 'Qtd Pagamentos',
+SUM(pag.valor) AS 'Faturamento total (R$)',
+ROUND(AVG(pag.valor), 2) AS 'Ticket médio (R$)',
+FROM pagamento pag
+INNER JOIN agendamento a ON pag.id_agendamento = a.id_agendamento
+INNER JOIN estabelecimento est ON a.id_estabelecimento = est.id_estabelecimento
+WHERE pag.status = 'Pago'
+GROUP BY est.id_estabelecimento, est.nome_fantasia
+ORDER BY SUM(pag.valor) DESC;
+-- Resultado tabular:
+-- | Unidade Inanna               | Qtd Pagamentos | Faturamento Total (R$) | Ticket Médio (R$) |
+-- | Inanna - Unidade Tirol       | 1              | 1200.00                | 1200.00           |
+-- | Inanna - Unidade Ponta Negra | 2              | 1030.00                | 515.00            |
+-- | Inanna - Unidade Lagoa Nova  | 1              | 450.00                 | 450.00            |
+-- | Inanna - Unidade Petrópolis  | 1              | 220.00                 | 220.00            |
