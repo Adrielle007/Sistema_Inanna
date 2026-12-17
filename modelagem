@@ -139,8 +139,7 @@ id_pagamento,	valor	Decimal,	data_pagamento,	forma_pagamento,	status,	id_agendam
 
 
 
-![Texto Alternativo](Dowloads/diagrama_2.drawio.svg)
-
+![Diagrama MER - Sistema Inanna](diagrama_2.drawio.svg)
 
 
 
