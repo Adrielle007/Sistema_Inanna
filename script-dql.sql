@@ -182,3 +182,7 @@ ORDER BY SUM(pag.valor) DESC;
 -- | Inanna - Unidade Ponta Negra | 2              | 1030.00                | 515.00            |
 -- | Inanna - Unidade Lagoa Nova  | 1              | 450.00                 | 450.00            |
 -- | Inanna - Unidade Petrópolis  | 1              | 220.00                 | 220.00            |
+
+
+-- Aqui eu vou estar usando o INNER JOIN para cruzar pagamento, agendamento e estabelecimentos; filtro só os pagamentos confirmados com o WHERE; agrupo por unidade com o GROUP BY
+-- E aplico três funções de agregação: COUNT para a quantidade de atendimento, SUM para o faturamento total e AVG para o ticket médio, ordenando do maior faturamento para o menor.
