@@ -175,3 +175,6 @@ ALTER TABLE cliente
 -- exigindo ampliar o limite da coluna nome de VARCHAR(125) para VARCHAR(180).
 ALTER TABLE cliente
     MODIFY COLUMN nome VARCHAR(180) NOT NULL;
+
+--  Aqui eu estou verificando se o cliente realmente compareceu ao atendimento, se o cadastro ainda está ativo e quando foi atualizado pela ultima ve. Também aumentei o campo de nome para aceitar nomes 
+-- Compostos longos ou nome social, tudo usando ALTER TABLE sem precisar apagar o banco nem perder os dados antigos.
