@@ -1,11 +1,11 @@
 
 -- vou remover o banco de dados caso ele ja exista 
-DROP DATABASE IF EXISTS Inanna;
+-- DROP DATABASE IF EXISTS Inanna;
 
 -- agora vou criar e selecionar meu banco de dados
 
- CREATE DATABASE Inanna;
- USE inanna;
+ -- CREATE DATABASE Inanna;
+ -- USE inanna;
  
  CREATE TABLE cliente (
  -- vou colocar  id_cliente como chave primaria, porque é o que vai identificar meu cliente.
@@ -175,7 +175,7 @@ FOREIGN KEY (id_agendamento) REFERENCES agendamento (id_agendamento)
 ON DELETE CASCADE
 );
 
---Etapa 1: Evolução da estrutura do banco (ALTER TABLE)
+-- Etapa 1: Evolução da estrutura do banco (ALTER TABLE)
 
 -- Alteração 1: Tabela agendamento
 -- Regra de negócio: A gestão precisou acompanhar o ciclo de vida do atendimento
@@ -268,7 +268,7 @@ INSERT INTO servico (id_servico, id_profissional, id_categoria, nome, descricao,
 -- Na primeira semana de funcionamento, cinco clientes realizaram o cadastro no sistema e informaram seus endereços de e-mail para receber confirmações.
 
 -- Inserindo Clientes (1FN: Endereço Atômico)
-INSERT INTO Cliente (id_cliente, nome, CPF, data_nascimento, telefone) VALUES
+INSERT INTO cliente (id_cliente, nome, CPF, data_nascimento, telefone) VALUES
 (1, 'Juliana Mendes Rocha', '11122233344', '1995-05-12', '84998887777'),
 (2, 'Mariana Costa Souza', '22233344455', '1988-10-22', '84997776666'),
 (3, 'Lucas Almeida Santos', '33344455566', '2000-02-15', '84996665555'),
@@ -289,7 +289,7 @@ INSERT INTO ClienteEmail (id_cliente, email, tipo, principal) VALUES
 -- Com o sistema em operação, os clientes agendaram seus procedimentos nas unidades de Natal e efetuaram os pagamentos via Pix e Cartão.
 
 -- Inserindo Agendamentos (Conectando Cliente, Unidade, Profissional e Serviço)
-INSERT INTO agendamento (id_agendamento, data_agendamento, horario, observcao, id_cliente, id_estabelecimento, id_profissional, id_servico) VALUES
+INSERT INTO agendamento (id_agendamento, data_agendamento, horario, observacao, id_cliente, id_estabelecimento, id_profissional, id_servico) VALUES
 (1001, '2026-11-10', '14:00:00', 'Cliente informou ter pele muito sensível.', 1, 10, 300, 501),
 (1002, '2026-11-10', '15:30:00', NULL, 1, 10, 100, 502), -- Juliana fará dois procedimentos no mesmo dia!
 (1003, '2026-11-11', '10:00:00', 'Retorno de procedimento anterior.', 2, 20, 200, 503),
@@ -304,6 +304,8 @@ INSERT INTO pagamento (id_pagamento, valor, data_pagamento, forma_pagamento, sta
 (9004, 220.00, '2026-11-12', 'Cartão de Débito', 'Pago', 1004),
 (9005, 450.00, '2026-11-12', 'Dinheiro', 'Pago', 1005);
 
+
+-- Cenário 6 — Auditoria e Atualização Cadastral/Operacional
 -- 1. Atualiza pontos de fidelidade da Juliana após pagamentos confirmados
 UPDATE cliente
 SET pontos_fidelidade = 103
@@ -376,7 +378,7 @@ WHERE id_categoria = 5;
 SELECT 
     c.nome AS 'cliente',
     e.email AS 'E-mail Cadastrado'
-FROM Cliente c
+FROM cliente c
 INNER JOIN ClienteEmail e ON c.id_cliente = e.id_cliente
 WHERE c.id_cliente = 1;
 
@@ -417,6 +419,8 @@ INNER JOIN estabelecimento est ON a.id_estabelecimento = est.id_estabelecimento
 WHERE pag.status = 'Pago'
 GROUP BY est.id_estabelecimento, est.nome_fantasia;
 
+
+-- INVESTIGAÇÃO PARA SANEAMENTO (UPDATES)
 -- 1 e 2. Clientes que precisam de ajuste de telefone/ativação/pontos
 SELECT id_cliente, nome, telefone, pontos_fidelidade, ativo
 FROM cliente
