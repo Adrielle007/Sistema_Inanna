@@ -65,5 +65,4 @@ O sistema foi pensado para atender diferentes tipos de estabelecimentos utilizan
 
 
 
-
  *DIAGRAMA RELACIONAL*
