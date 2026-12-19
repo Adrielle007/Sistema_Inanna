@@ -41,7 +41,7 @@ O sistema foi pensado para atender diferentes tipos de estabelecimentos utilizan
 
 
 
-  ###Objetivo: Desenvolver uma estrutura capaz de representar o funcionamento de diferentes estabelecimentos de beleza e estética, permitindo que um estabelecimento:
+  ### Objetivo: Desenvolver uma estrutura capaz de representar o funcionamento de diferentes estabelecimentos de beleza e estética, permitindo que um estabelecimento:
 
   1. Cadastre seus serviços;
   2. Organize os serviços por categoria;
@@ -57,6 +57,7 @@ O sistema foi pensado para atender diferentes tipos de estabelecimentos utilizan
  ## DIAGRAMA ENTIDADE E RELACIONAMENTO
  
 <img width="1344" height="756" alt="DIAGRAMA-ER" src="https://github.com/user-attachments/assets/5dd54b22-faca-41e7-a7f1-1131eb63ea93" />
+
 ## DIAGRAMA RELACIONAL
 
  <img width="1344" height="756" alt="DIAGRAMA-RELACIONAL" src="https://github.com/user-attachments/assets/4ec123cd-7b6f-43e4-bcb0-4bcb8017d2df" />
