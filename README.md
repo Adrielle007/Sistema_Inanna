@@ -54,15 +54,9 @@ O sistema foi pensado para atender diferentes tipos de estabelecimentos utilizan
   9. Acompanhe o histórico dos atendimentos.
 
 
- *DIAGRAMA ENTIDADE E RELACIONAMENTO*
+ ## DIAGRAMA ENTIDADE E RELACIONAMENTO
+ 
+<img width="1344" height="756" alt="DIAGRAMA-ER" src="https://github.com/user-attachments/assets/5dd54b22-faca-41e7-a7f1-1131eb63ea93" />
+## DIAGRAMA RELACIONAL
 
-
-
-
-
-
-
-
-
-
- *DIAGRAMA RELACIONAL*
+ <img width="1344" height="756" alt="DIAGRAMA-RELACIONAL" src="https://github.com/user-attachments/assets/4ec123cd-7b6f-43e4-bcb0-4bcb8017d2df" />
