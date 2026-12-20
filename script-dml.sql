@@ -63,7 +63,7 @@ INSERT INTO servico (id_servico, id_profissional, id_categoria, nome, descricao,
 -- Cenário 4 — Inauguração e Cadastro dos Primeiros Clientes:
 -- Na primeira semana de funcionamento, cinco clientes realizaram o cadastro no sistema e informaram seus endereços de e-mail para receber confirmações.
 
--- Inserindo Clientes (1FN: Endereço Atômico)
+-- Inserindo Clientes 
 INSERT INTO cliente (id_cliente, nome, CPF, data_nascimento, telefone) VALUES
 (1, 'Juliana Mendes Rocha', '11122233344', '1995-05-12', '84998887777'),
 (2, 'Mariana Costa Souza', '22233344455', '1988-10-22', '84997776666'),
@@ -101,7 +101,7 @@ INSERT INTO pagamento (id_pagamento, valor, data_pagamento, forma_pagamento, sta
 (9005, 450.00, '2026-11-12', 'Dinheiro', 'Pago', 1005);
 
 
--- Cenário 6 — Auditoria e Atualização Cadastral/Operacional (8 UPDATES)
+-- Cenário 6 — Auditoria e Atualização Cadastral/Operacional (10 UPDATES)
 
 
 -- 1. Atualiza pontos de fidelidade da Juliana após pagamentos confirmados
@@ -139,11 +139,19 @@ UPDATE pagamento
 SET pontos_gerados = 18
 WHERE id_pagamento = 9001;
 
+-- 8. Atualiza pontos gerados do pagamento 9002 (fecha os 103 pontos da Juliana: 18 + 35)
 UPDATE pagamento
-SET status = 'Pago', pontos_gerados = 120
-WHERE id_pagamento = 9003;
+SET pontos_gerados = 85
+WHERE id_pagamento = 9002;
 
--- 8. Reajusta preço da Limpeza de Pele Profunda
+-- 9. Atualiza pontos gerados do pagamento 9003 (Pago) e registra os pontos gerados
+UPDATE pagamento
+SET pontos_gerados = 85
+SET status = 'Pago', pontos_gerados = 120
+WHERE id_pagamento = 9002;
+
+
+-- 10. Reajusta preço da Limpeza de Pele Profunda
 UPDATE servico
 SET preco = 210.00
 WHERE id_servico = 501;
