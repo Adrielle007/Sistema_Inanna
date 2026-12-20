@@ -68,9 +68,10 @@ WHERE id_agendamento IN (1001, 1002, 1004);
 -- 6 e 7. Pagamentos pendentes ou sem pontos gerados vinculados ao programa fidelidade
 SELECT id_pagamento, valor, status, pontos_gerados, id_agendamento
 FROM pagamento
-WHERE id_pagamento IN (9001, 9003);
+WHERE id_pagamento IN (9001, 9002, 9003,);
 -- Resultado encontrado:
 -- (9001, 180.00, 'Pago', 0, 1001)
+-- (9002, 850.00, 'Pago', 0, 1002)
 -- (9003, 1200.00, 'Pendente', 0, 1003)
 
 -- 8. Serviço que teve reajuste de preço após os primeiros meses de operação
